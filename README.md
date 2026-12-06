@@ -1,40 +1,67 @@
 # WUTT website
 
-## Contact email setup
+## Contact and join email setup
 
-Requires Node.js 22.18+ (Node.js 24 recommended). The form posts to
-`/api/contact`; only the server reads the Resend credential. No additional
-dependencies are needed.
+Requires Node.js 22.18+ (Node.js 24 recommended). The contact form posts to
+`/api/contact` and the interest form at `/join` posts to `/api/join` (with an
+optional PDF/Word resume up to 3 MB, sent as an attachment). Both send email
+through [Resend](https://resend.com); only the server reads the API key. No
+additional dependencies are needed.
 
-Set these values in the ignored `.env` file, or in your host's server environment:
+The same handlers (`server/contact.ts`, `server/join.ts`) run in three places:
+
+| Where | Entry point |
+| --- | --- |
+| `npm run dev` / `npm run preview` | Vite middleware in `vite.config.ts` |
+| Vercel | Functions in `api/` (compiled with `api/tsconfig.json`), `/join` rewrite in `vercel.json` |
+| Any Node host | `npm run build && npm start` (`server/index.ts`) |
+
+### Environment variables
 
 ```dotenv
 RESEND_API_KEY=your_resend_key
-CONTACT_FROM_EMAIL=onboarding@resend.dev
-CONTACT_TO_EMAIL=your_inbox@example.com
+CONTACT_FROM_EMAIL=WUTT <website@wutt.info>
+CONTACT_TO_EMAIL=materov@uwaterloo.ca
 ```
 
-The `onboarding@resend.dev` sender can only send to your Resend account email.
-For other recipients, verify a domain in Resend and set `CONTACT_FROM_EMAIL` to
-an address on that domain. The visitor's email is used as `reply_to`, so replies
-go directly to them. Never prefix these variables with `VITE_` or commit `.env`.
+Locally, put them in the ignored `.env` file and restart `npm run dev`. On Vercel,
+add them under Project → Settings → Environment Variables (Production), then
+redeploy. If `CONTACT_TO_EMAIL` is unset, both forms send to
+`materov@uwaterloo.ca`. Without `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` the
+forms show "Sending is temporarily unavailable". Never prefix these with `VITE_`
+or commit `.env`.
+
+### One-time Resend setup
+
+1. Create a Resend account and an API key (Sending access is enough).
+2. Pick a sender:
+   - **Quickest:** if the Resend account is registered with `materov@uwaterloo.ca`,
+     `CONTACT_FROM_EMAIL=onboarding@resend.dev` works immediately, because that
+     sender may only email the account's own address.
+   - **Recommended:** in Resend → Domains, add `wutt.info` and copy the DNS
+     records it shows (SPF/DKIM TXT records, and MX for the bounce subdomain)
+     into the domain's DNS at Netfirms. Once verified, use any address on it,
+     e.g. `CONTACT_FROM_EMAIL=WUTT <website@wutt.info>`.
+3. Set the environment variables above and redeploy.
+
 See [Resend's sender restrictions](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain).
 
-- Development: `npm run dev` serves the app and contact API together. Restart it after changing `.env`.
-- Production: run `npm run build`, then `npm start` to serve `dist` and the API together.
-- The production server defaults to `127.0.0.1:3000`. Set `HOST=0.0.0.0` and `PORT`
-  as required by your host, and use HTTPS through your host or reverse proxy.
-- Static-only hosting of `dist` cannot send emails. Deploy the Node server too,
-  or adapt the handler to your host's serverless functions.
-- Run `npm test` for HTTP-level contact API tests using a mocked email provider;
-  these tests never send real emails.
+### Behaviour
 
-The endpoint validates fields, caps request bodies, and limits each socket IP
-to five submissions per ten minutes. The limiter is held in process memory;
-behind a proxy, clients may share a limit. Configure trusted proxy handling and
-a shared rate-limit store before scaling to multiple instances. Retries for an
-unchanged submission reuse Resend's idempotency key to avoid duplicate emails.
-Provider acceptance is reported as success; it does not confirm inbox delivery.
+- The visitor's email is used as `reply_to`, so replying goes straight to them.
+- The interest form requires a `@uwaterloo.ca` address, at least one sub-team and
+  at least one project per chosen sub-team; GitHub, LinkedIn, website, program,
+  resume and comments are optional. Sub-teams and projects live in
+  `src/teamStructure.ts` and are validated on the server.
+- Resumes must be PDF/DOC/DOCX (checked by extension and file signature) and at
+  most 3 MB, which keeps requests under Vercel's 4.5 MB function body limit.
+- Each endpoint validates fields, caps request bodies, and limits each client IP
+  to five submissions per ten minutes. The limiter is held in memory, per process
+  or per function instance, so it is a best-effort guard rather than a hard limit.
+- Retries for an unchanged submission reuse Resend's idempotency key to avoid
+  duplicate emails. Provider acceptance is reported as success; it does not
+  confirm inbox delivery.
+- Run `npm test` for API tests using a mocked email provider (no real emails).
 
 ## Vite template reference
 

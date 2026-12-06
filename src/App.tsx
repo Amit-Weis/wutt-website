@@ -1,7 +1,8 @@
 import wuttLogo from './assets/wutt-logo.png'
 import './App.css'
 import NextSection from './NextSection'
-import TeamsSection from './TeamsSection'
+import JoinSection from './JoinSection'
+import FoundersSection from './FoundersSection'
 import SponsorsSection from './SponsorsSection'
 import ContactSection from './ContactSection'
 import Footer from './Footer'
@@ -13,8 +14,21 @@ function App() {
     <Navbar />
     <main className="page-scroll">
       <section className="app-background hero-section" id="home">
-        <div className="wutt-logo">
-          <img src={wuttLogo} alt="Wutt" />
+        <div className="sky-glow" aria-hidden="true" />
+        <div className="hero-content">
+          <div className="wutt-logo">
+            <img src={wuttLogo} alt="Wutt" />
+          </div>
+          <div className="hero-actions">
+            <a className="sponsors-button" href="/join">
+              Join us
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6" /></svg>
+            </a>
+            <a className="socials-button" href="https://linktr.ee/wutt26" target="_blank" rel="noopener noreferrer">
+              Follow our socials
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7m0 0H9m8 0v8" /></svg>
+            </a>
+          </div>
         </div>
         <svg className="waterline" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
           <defs>
@@ -29,7 +43,8 @@ function App() {
       </section>
       <div className="water-sections">
         <NextSection />
-        <TeamsSection />
+        <JoinSection />
+        <FoundersSection />
         <SponsorsSection />
         <ContactSection />
         <Footer />

@@ -2,10 +2,17 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createContactHandler } from './contact.ts'
+import { toNodeHandler } from './adapters.ts'
+import { createContactApi } from './contact.ts'
+import { createJoinApi } from './join.ts'
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url))
-const contact = createContactHandler(process.env)
+const api: Record<string, ReturnType<typeof toNodeHandler>> = {
+  '/api/contact': toNodeHandler(createContactApi(process.env)),
+  '/api/join': toNodeHandler(createJoinApi(process.env)),
+}
+// Client-side pages that should be served by the single-page app.
+const appRoutes = new Set(['/join', '/join/'])
 const contentTypes: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -24,8 +31,9 @@ const contentTypes: Record<string, string> = {
 const server = createServer(async (request, response) => {
   try {
     const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
-    if (pathname === '/api/contact') {
-      await contact(request, response)
+    const handler = api[pathname]
+    if (handler) {
+      await handler(request, response)
       return
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -33,7 +41,7 @@ const server = createServer(async (request, response) => {
       return
     }
     const decoded = decodeURIComponent(pathname)
-    const path = resolve(root, `.${decoded === '/' ? '/index.html' : decoded}`)
+    const path = resolve(root, `.${decoded === '/' || appRoutes.has(decoded) ? '/index.html' : decoded}`)
     if (!path.startsWith(resolve(root) + sep) || decoded.split(/[\\/]/).some(part => part.startsWith('.'))) {
       response.writeHead(404).end('Not found')
       return
@@ -50,7 +58,7 @@ const server = createServer(async (request, response) => {
   }
 })
 
-server.requestTimeout = 30_000
+server.requestTimeout = 60_000
 server.headersTimeout = 15_000
 server.listen(Number(process.env.PORT ?? 3000), process.env.HOST ?? '127.0.0.1', () => {
   console.log(`WUTT server listening on port ${process.env.PORT ?? 3000}`)

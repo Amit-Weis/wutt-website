@@ -3,7 +3,8 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
-import { createContactHandler } from './contact.ts'
+import { toNodeHandler } from './adapters.ts'
+import { createContactApi } from './contact.ts'
 
 const config = {
   RESEND_API_KEY: 'test-server-only-key',
@@ -19,14 +20,14 @@ const valid = {
 
 async function setup(t: TestContext, options: { providerStatus?: number; fail?: boolean; missingConfig?: boolean } = {}) {
   const sent: { url: string; headers: Headers; body: Record<string, unknown> }[] = []
-  const handler = createContactHandler(options.missingConfig ? {} : config, async (url, init) => {
+  const handler = toNodeHandler(createContactApi(options.missingConfig ? {} : config, async (url, init) => {
     sent.push({ url: String(url), headers: new Headers(init?.headers), body: JSON.parse(String(init?.body)) })
     if (options.fail) throw new DOMException('Provider timeout', 'TimeoutError')
     return new Response(JSON.stringify(options.providerStatus ? { message: 'Private provider details' } : { id: 'email-123' }), {
       status: options.providerStatus ?? 200,
       headers: { 'Content-Type': 'application/json' },
     })
-  })
+  }))
   const server = createServer((req, res) => { void handler(req, res) })
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => new Promise<void>((resolve, reject) => {
