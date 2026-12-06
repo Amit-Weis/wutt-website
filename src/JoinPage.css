@@ -1,0 +1,67 @@
+/* Interest form (/join) — multi-select sub-teams and projects.
+   Builds on the .join-* and .contact-form rules in App.css. */
+
+.join-subteam span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+/* Checkmark appears inside a selected pill */
+.join-subteam input:checked + span::before {
+  content: "";
+  width: 10px;
+  height: 5px;
+  margin-top: -3px;
+  border-bottom: 2.5px solid currentColor;
+  border-left: 2.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.join-subteam:hover input:not(:checked):not(:disabled) + span {
+  border-color: #65eaff;
+}
+
+.join-subteam input:focus-visible + span {
+  outline: 2px solid #65eaff;
+  outline-offset: 3px;
+}
+
+.join-projects {
+  display: grid;
+  gap: 20px;
+  padding-left: 18px;
+  border-left: 2px solid rgb(101 234 255 / 35%);
+}
+
+.join-projects__group legend {
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+
+.join-subteam--project span {
+  padding: 8px 14px;
+  font-size: 14px;
+}
+
+.join-subteam--project input:checked + span {
+  background: #65eaff;
+  border-color: #65eaff;
+}
+
+@media (max-width: 640px) {
+  .join-projects {
+    padding-left: 12px;
+  }
+
+  .join-subteam span {
+    padding: 9px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .join-subteam span {
+    transition: none;
+  }
+}

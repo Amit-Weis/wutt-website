@@ -1,0 +1,15 @@
+{
+  // Used by Vercel when compiling the functions in this folder (it looks for the
+  // tsconfig nearest to the entrypoint). Rewrites "./x.ts" imports to "./x.js" on emit.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.AsyncIterable"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rewriteRelativeImportExtensions": true,
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "include": ["./*.ts"]
+}
