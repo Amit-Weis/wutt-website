@@ -15,6 +15,11 @@ function FoundersSection() {
             </div>
             <div className="founders-letter">
               <p>
+                When we arrived at Waterloo, there was no shortage of robotics,
+                but no one was focusing on underwater robotics. The Waterloo
+                Underwater Technology Team plans to fill that void.
+              </p>
+              <p>
                 We aren't building for a single season or competition. Our goal
                 is a team that lasts, one that Waterloo engineers can join, learn
                 from, and build on for years to come. WUTT is a place for students
@@ -26,10 +31,16 @@ function FoundersSection() {
                 Pioneer Division. So ride the wave with us as the mad scientists
                 of WUTT.
               </p>
+              <p>
+                Thank you for joining us on this journey. Your support fuels the
+                curiosity of students like us, and of those who come after us,
+                while helping to grow the future of Canadian robotics. We can't
+                wait to build with you!
+              </p>
             </div>
           </div>
           <figure className="founders-photo">
-            <img src={foundersPhoto} alt="WUTT co-founders Taara Gill and Amit Weis" width="1065" height="1400" loading="lazy" />
+            <img src={foundersPhoto} alt="WUTT co-founders Taara Gill and Amit Weis" width="1095" height="1500" loading="lazy" />
           </figure>
         </div>
       </div>

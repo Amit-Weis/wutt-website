@@ -1561,10 +1561,9 @@ body {
   width: min(100%, 440px);
 }
 
+/* Show the whole photo, never cropped */
 .founders-photo img {
-  max-height: 70vh;
-  max-height: 70dvh;
-  object-position: center top;
+  object-fit: contain;
 }
 
 .founders-names {
@@ -1896,4 +1895,70 @@ body {
   margin: 0 0 28px;
   padding: 4px 0 4px 22px;
   border-left: 4px solid #ff8a24;
+}
+
+/* ---------- "Dive in" scroll cue ---------- */
+/* Sits inside the hero's 150px bottom padding, so it never overlaps the buttons */
+.dive-in {
+  position: absolute;
+  bottom: 98px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #06121f;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+
+.dive-in--visible {
+  opacity: 0.85;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.dive-in:hover {
+  opacity: 1;
+}
+
+.dive-in svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: dive-in-bob 1.6s ease-in-out infinite;
+}
+
+.dive-in:focus-visible {
+  outline: 2px solid #06121f;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+@keyframes dive-in-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dive-in {
+    transition: none;
+  }
+
+  .dive-in svg {
+    animation: none;
+  }
 }

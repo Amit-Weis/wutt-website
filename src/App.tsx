@@ -7,6 +7,7 @@ import SponsorsSection from './SponsorsSection'
 import ContactSection from './ContactSection'
 import Footer from './Footer'
 import Navbar from './Navbar'
+import DiveInHint from './DiveInHint'
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
             </a>
           </div>
         </div>
+        <DiveInHint />
         <svg className="waterline" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="water-surface-gradient" x1="0" y1="60" x2="0" y2="160" gradientUnits="userSpaceOnUse">
